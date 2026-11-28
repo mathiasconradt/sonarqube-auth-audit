@@ -6,9 +6,11 @@ target/
 docs/*.pptx
 docs/*.pdf
 docs/assets/*.png
+docs/assets/*.txt
 docs/**/*.pptx
 docs/**/*.pdf
 docs/**/*.png
+!docs/assets/sonarqube-auth-audit-log-evidence.png
 
 # Local instructions / scratch files
 claude-instructions.md

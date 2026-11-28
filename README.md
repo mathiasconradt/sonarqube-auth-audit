@@ -13,6 +13,8 @@ SQ_AUTH_AUDIT {"timestamp":"...","event":"login_success","username":"..."}
 SQ_AUTH_AUDIT {"timestamp":"...","event":"logout_success","username":"..."}
 ```
 
+![Local SonarQube stdout audit evidence](docs/assets/sonarqube-auth-audit-log-evidence.png)
+
 ## Disclaimer
 
 This is a version-specific experiment. It is **not** a supported SonarQube plugin, is **not** provided or supported by Sonar, and does **not** modify SonarQube's native audit export.
@@ -37,8 +39,8 @@ org.sonar.server.authentication.event.AuthenticationEventImpl.logoutSuccess(
 Recorded successful login sources:
 
 - `FORM` — local username/password form login
-- `OAUTH2` — OAuth2 identity providers such as GitHub OAuth
-- `SSO` — SAML/SSO-style successful login source in the SonarQube authentication event model
+- `OAUTH2` — OAuth2 identity providers such as GitHub OAuth, **and SAML** (SonarQube's `SamlIdentityProvider` implements `OAuth2IdentityProvider`); both verified in the PoC lab
+- `SSO` — HTTP-header SSO via a reverse proxy (`HttpHeadersAuthentication`); not tested in the PoC lab
 
 Recorded logout source:
 
@@ -61,7 +63,7 @@ SQ_AUTH_AUDIT_AGENT {"event":"startup",...}
 SQ_AUTH_AUDIT_AGENT {"event":"transformed",...}
 ```
 
-`startup` means the agent JAR loaded. `transformed` means the verified hook matched.
+`startup` means the agent JAR loaded. `transformed` means the verified hook matched. In Docker, the `startup` line may not appear in `docker logs`; check for `transformed` after every restart.
 
 ## Requirements
 
@@ -182,7 +184,7 @@ Use the SonarQube Server web UI at `http://<SQS_HOST>:<SQS_PORT>` (local PoC ass
 1. Wrong password for a real user → no event expected.
 2. Successful local form login → exactly one `login_success`.
 3. Successful GitHub OAuth login → exactly one `login_success` through `OAUTH2`.
-4. Successful SAML/SSO login → expected `login_success` through `SSO`; verify with the actual IdP flow.
+4. Successful SAML login → exactly one `login_success` (reported by SonarQube as source `OAUTH2`). HTTP-header SSO would report `SSO`; not tested in the PoC lab.
 5. Browse UI and call authenticated APIs → no extra `login_success` from token/API auth.
 6. Explicit logout → exactly one `logout_success`.
 
