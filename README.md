@@ -225,7 +225,9 @@ Generated PowerPoint and PDF files under `docs/` are intentionally ignored and a
 
 ## Contact
 
-Mathias Conradt
+LinkedIn: https://www.linkedin.com/in/mathiasconradt/
+
+X: https://x.com/mathiasconradt
 
 ## License
 
