@@ -68,7 +68,7 @@ SQ_AUTH_AUDIT_AGENT {"event":"transformed",...}
 - SonarQube Server `2026.5.2.132813` for the verified PoC target
 - Java 11+ to compile the agent
 - Maven 3.8+
-- Docker Compose for the included opt-in override workflow
+- Docker Compose for the included opt-in override workflow (verified), or a ZIP installation (not verified in this PoC)
 
 ## Build and test
 
@@ -99,9 +99,26 @@ agent/target/sonarqube-auth-audit-agent-0.1.0-SNAPSHOT.jar
 
 The SonarQube project key is configured in `sonar-project.properties` as `mathiasconradt_sonarqube-auth-audit`.
 
-## Run with Docker Compose
+## Deploy to an existing SonarQube Server
 
-The repository includes a reversible Compose override that mounts the agent JAR read-only and appends `-javaagent` via `SONAR_WEB_JAVAADDITIONALOPTS`.
+The local PoC commands below assume the SonarQube Server web UI is reachable at `http://localhost:9000`. If your server is exposed on a different host or port, replace `<SQS_HOST>:<SQS_PORT>` with that SonarQube Server base URL host and port.
+
+Placeholders used below:
+
+| Placeholder | Meaning | PoC lab value |
+|---|---|---|
+| `<SQS_HOST>:<SQS_PORT>` | Base URL host and port of your SonarQube Server | `localhost:9000` |
+| `<SONARQUBE_HOME>` | SonarQube installation directory (ZIP install only) | n/a |
+
+The agent is a startup agent: it is attached to the SonarQube **web** process JVM with `-javaagent` and needs a restart. It is **not** a plugin, so never put the JAR in `extensions/plugins/`.
+
+### Option A: Docker Compose (verified)
+
+The repository includes a reversible Compose override that mounts the agent JAR read-only and appends `-javaagent` via `SONAR_WEB_JAVAADDITIONALOPTS`. The base Compose file stays unchanged.
+
+The JAR must exist on the Docker host that runs SonarQube (build it there, or copy `agent/target/sonarqube-auth-audit-agent-0.1.0-SNAPSHOT.jar` and point `SONARQUBE_AUTH_AUDIT_REPO` at the directory that contains `agent/target/`).
+
+> `${SONAR_WEB_JAVAADDITIONALOPTS:-}` in the override is read from your shell environment, not from the base Compose file. If your base file already sets `SONAR_WEB_JAVAADDITIONALOPTS`, copy that value into the override, or it will be replaced.
 
 Set these paths for your local environment:
 
@@ -125,15 +142,42 @@ Follow the audit markers:
 docker logs -f sonarqube | grep 'SQ_AUTH_AUDIT'
 ```
 
-Check readiness:
+Check SonarQube Server readiness:
 
 ```bash
-curl -fsS http://localhost:9000/api/system/status
+curl -fsS http://<SQS_HOST>:<SQS_PORT>/api/system/status
 ```
+
+### Option B: ZIP installation (not verified in this PoC)
+
+```bash
+cp agent/target/sonarqube-auth-audit-agent-0.1.0-SNAPSHOT.jar \
+  <SONARQUBE_HOME>/extensions/sonarqube-auth-audit-agent.jar
+```
+
+Add to `<SONARQUBE_HOME>/conf/sonar.properties` (append to an existing value instead of replacing it):
+
+```properties
+sonar.web.javaAdditionalOpts=-javaagent:<SONARQUBE_HOME>/extensions/sonarqube-auth-audit-agent.jar
+```
+
+Restart SonarQube, for example:
+
+```bash
+<SONARQUBE_HOME>/bin/linux-x86-64/sonar.sh restart
+```
+
+Then search the SonarQube logs for the markers. The exact log file is not verified in this PoC:
+
+```bash
+grep -r 'SQ_AUTH_AUDIT' <SONARQUBE_HOME>/logs/
+```
+
+Kubernetes/Helm and Data Center Edition deployments are not covered by this PoC.
 
 ## Smoke test
 
-Use `http://localhost:9000` only.
+Use the SonarQube Server web UI at `http://<SQS_HOST>:<SQS_PORT>` (local PoC assumption: `http://localhost:9000`).
 
 1. Wrong password for a real user → no event expected.
 2. Successful local form login → exactly one `login_success`.
@@ -144,13 +188,15 @@ Use `http://localhost:9000` only.
 
 ## Roll back
 
-Run your base Compose file without the override:
+Docker Compose: run your base Compose file without the override:
 
 ```bash
 docker compose \
   -f "$SONARQUBE_COMPOSE_FILE" \
   up -d --force-recreate sonarqube
 ```
+
+ZIP installation: remove the `-javaagent:...` entry from `sonar.web.javaAdditionalOpts` and restart SonarQube.
 
 Do **not** run `down -v` unless you intentionally want to delete SonarQube data volumes.
 
