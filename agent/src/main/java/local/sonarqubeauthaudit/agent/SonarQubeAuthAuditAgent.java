@@ -9,7 +9,6 @@ import net.bytebuddy.matcher.ElementMatcher;
 import net.bytebuddy.utility.JavaModule;
 
 import java.lang.instrument.Instrumentation;
-import java.security.ProtectionDomain;
 
 import static net.bytebuddy.matcher.ElementMatchers.nameStartsWith;
 import static net.bytebuddy.matcher.ElementMatchers.named;
@@ -28,6 +27,9 @@ public final class SonarQubeAuthAuditAgent {
   public static void premain(String agentArgs, Instrumentation instrumentation) {
     try {
       AuditJson.writeDiagnostic("startup", null);
+      if (agentArgs != null && !agentArgs.isBlank()) {
+        AuditJson.writeDiagnostic("args_ignored", "present");
+      }
 
       ElementMatcher.Junction<MethodDescription> loginSuccess = named("loginSuccess")
         .and(returns(void.class))
@@ -50,11 +52,7 @@ public final class SonarQubeAuthAuditAgent {
         .transform((builder, typeDescription, classLoader, module, protectionDomain) -> builder
           .visit(Advice.to(LoginSuccessAdvice.class).on(loginSuccess))
           .visit(Advice.to(LogoutSuccessAdvice.class).on(logoutSuccess)))
-        .with(new AgentBuilder.Listener() {
-          @Override
-          public void onDiscovery(String typeName, ClassLoader classLoader, JavaModule module, boolean loaded) {
-          }
-
+        .with(new AgentBuilder.Listener.Adapter() {
           @Override
           public void onTransformation(TypeDescription typeDescription, ClassLoader classLoader, JavaModule module,
                                        boolean loaded, DynamicType dynamicType) {
@@ -64,18 +62,10 @@ public final class SonarQubeAuthAuditAgent {
           }
 
           @Override
-          public void onIgnored(TypeDescription typeDescription, ClassLoader classLoader, JavaModule module, boolean loaded) {
-          }
-
-          @Override
           public void onError(String typeName, ClassLoader classLoader, JavaModule module, boolean loaded, Throwable throwable) {
             if (TARGET_CLASS.equals(typeName)) {
               AuditJson.writeDiagnostic("error", throwable.getClass().getName());
             }
-          }
-
-          @Override
-          public void onComplete(String typeName, ClassLoader classLoader, JavaModule module, boolean loaded) {
           }
         })
         .installOn(instrumentation);

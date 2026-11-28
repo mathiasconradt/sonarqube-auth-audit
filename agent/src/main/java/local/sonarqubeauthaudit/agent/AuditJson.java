@@ -2,9 +2,16 @@ package local.sonarqubeauthaudit.agent;
 
 import java.time.Instant;
 import java.lang.reflect.Method;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 
 public final class AuditJson {
-  public AuditJson() {
+  private static final PrintStream STDOUT = new PrintStream(new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+
+  private AuditJson() {
+    throw new UnsupportedOperationException("Utility class");
   }
 
   public static void writeAuthEvent(String event, String username) {
@@ -17,7 +24,7 @@ public final class AuditJson {
     json.append("\"username\":");
     appendNullableString(json, username);
     json.append('}');
-    System.out.println(json);
+    STDOUT.println(json);
   }
 
   public static void writeDiagnostic(String event, String detail) {
@@ -31,7 +38,7 @@ public final class AuditJson {
       appendField(json, "detail", detail);
     }
     json.append('}');
-    System.out.println(json);
+    STDOUT.println(json);
   }
 
   public static boolean isVerifiedInteractiveLoginSource(Object source) {
