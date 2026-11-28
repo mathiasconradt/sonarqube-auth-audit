@@ -1,0 +1,25 @@
+# Build outputs
+target/
+**/target/
+
+# Generated customer artifacts
+docs/*.pptx
+docs/*.pdf
+docs/assets/*.png
+docs/**/*.pptx
+docs/**/*.pdf
+docs/**/*.png
+
+# Local instructions / scratch files
+claude-instructions.md
+
+# IDE / OS noise
+.DS_Store
+.idea/
+.vscode/
+*.iml
+
+# Logs and temp files
+*.log
+*.tmp
+*.bak

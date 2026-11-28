@@ -1,0 +1,6 @@
+services:
+  sonarqube:
+    environment:
+      SONAR_WEB_JAVAADDITIONALOPTS: "${SONAR_WEB_JAVAADDITIONALOPTS:-} -javaagent:/opt/sonarqube/extensions/sonarqube-auth-audit-agent.jar"
+    volumes:
+      - "${SONARQUBE_AUTH_AUDIT_REPO:?Set SONARQUBE_AUTH_AUDIT_REPO to this repository path}/agent/target/sonarqube-auth-audit-agent-0.1.0-SNAPSHOT.jar:/opt/sonarqube/extensions/sonarqube-auth-audit-agent.jar:ro"
