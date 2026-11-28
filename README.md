@@ -1,7 +1,7 @@
 # SonarQube Auth Audit
 
 [![Build](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/build.yml/badge.svg)](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/build.yml)
-[![SonarQube](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/sonarqube.yml/badge.svg)](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/sonarqube.yml)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=mathiasconradt_sonarqube-auth-audit&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=mathiasconradt_sonarqube-auth-audit)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
 `sonarqube-auth-audit` is a local proof of concept Java startup agent for observing selected SonarQube Server authentication events while keeping the SonarQube web process at `INFO` logging.
