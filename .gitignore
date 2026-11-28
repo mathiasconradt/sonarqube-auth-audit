@@ -1,3 +1,6 @@
+claude_session_id
+opencode_session_id
+
 # Build outputs
 target/
 **/target/
