@@ -1,6 +1,5 @@
 # SonarQube Auth Audit
 
-[![Build](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/build.yml/badge.svg)](https://github.com/mathiasconradt/sonarqube-auth-audit/actions/workflows/build.yml)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=mathiasconradt_sonarqube-auth-audit&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=mathiasconradt_sonarqube-auth-audit)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
@@ -70,7 +69,7 @@ SQ_AUTH_AUDIT_AGENT {"event":"transformed",...}
 - SonarQube Server `2026.5.x` for the verified PoC target
 - Java 11+ to compile the agent
 - Maven 3.8+
-- Docker Compose for the included opt-in override workflow (verified), or a ZIP installation (not verified in this PoC)
+- Docker Compose for the included opt-in override method (verified), or a ZIP installation (not verified in this PoC)
 
 ## Build and test
 
@@ -91,15 +90,6 @@ The shaded agent is built at:
 ```text
 agent/target/sonarqube-auth-audit-agent-0.1.0-SNAPSHOT.jar
 ```
-
-## GitHub Actions
-
-- **Build** runs `mvn -f agent/pom.xml clean verify`, uploads the shaded agent JAR as a workflow artifact, and creates a GitHub Release with the JAR for tags matching `v*`.
-- **SonarQube** runs the same Maven verification and then executes SonarQube analysis using repository secrets:
-  - `SONAR_HOST_URL`
-  - `SONAR_TOKEN`
-
-The SonarQube project key is configured in `sonar-project.properties` as `mathiasconradt_sonarqube-auth-audit`.
 
 ## Deploy to an existing SonarQube Server
 
