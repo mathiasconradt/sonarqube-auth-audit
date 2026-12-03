@@ -210,10 +210,8 @@ agent/src/main/java/.../Agent.java  premain, Byte Buddy matchers, advice
 agent/src/main/java/.../AuditJson.java
                                     source filtering and JSON line writer
 compose.sonarqube-auth-audit.yml    opt-in Docker Compose override
-docs/                               generated customer deck assets; PPTX/PDF are ignored
+docs/                               documentation assets
 ```
-
-Generated PowerPoint and PDF files under `docs/` are intentionally ignored and are not part of the repository.
 
 ## Safety notes
 
