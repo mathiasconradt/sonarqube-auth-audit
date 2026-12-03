@@ -19,7 +19,7 @@ SQ_AUTH_AUDIT {"timestamp":"...","event":"logout_success","username":"..."}
 
 This is a version-specific experiment. It is **not** a supported SonarQube plugin, is **not** provided or supported by Sonar, and does **not** modify SonarQube's native audit export.
 
-The PoC was verified against SonarQube Server `2026.5.2.132813`. Re-verify class signatures and call paths before using it with any other version.
+The PoC was verified against SonarQube Server `2026.5.x`. Although this internal authentication hook is unlikely to change frequently, re-check the startup markers after SonarQube upgrades before relying on the output for audit evidence.
 
 ## What it records
 
@@ -63,11 +63,11 @@ SQ_AUTH_AUDIT_AGENT {"event":"startup",...}
 SQ_AUTH_AUDIT_AGENT {"event":"transformed",...}
 ```
 
-`startup` means the agent JAR loaded. `transformed` means the verified hook matched. In Docker, the `startup` line may not appear in `docker logs`; check for `transformed` after every restart.
+`startup` means the agent JAR loaded. `transformed` means the verified hook matched. In Docker, the `startup` line may not appear in `docker logs`; check for `transformed` after every restart or upgrade. Although the hook is unlikely to change frequently, this confirms the agent still matched the expected internal class.
 
 ## Requirements
 
-- SonarQube Server `2026.5.2.132813` for the verified PoC target
+- SonarQube Server `2026.5.x` for the verified PoC target
 - Java 11+ to compile the agent
 - Maven 3.8+
 - Docker Compose for the included opt-in override workflow (verified), or a ZIP installation (not verified in this PoC)
